@@ -1,0 +1,4 @@
+docker
+kubernetes
+GitPython
+PyYAML
