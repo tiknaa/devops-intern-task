@@ -23,6 +23,10 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Fetch gh-pages branch
+        run: |
+          git fetch origin gh-pages:refs/remotes/origin/gh-pages
+
       - name: Install Helm
         uses: azure/setup-helm@v4
 
