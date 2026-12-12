@@ -2,6 +2,7 @@ import os
 from pathlib import Path
 from git import Repo
 import subprocess
+import time
 
 # GitHub repository URL
 REPO_URL = "https://github.com/tiknaa/devops-intern-task.git"
@@ -10,7 +11,9 @@ REPO_URL = "https://github.com/tiknaa/devops-intern-task.git"
 BASE_DIR = Path(__file__).resolve().parent
 
 SOURCE_DIR = Path.home() / "devops-deployment" / "source"
-
+# GitHub monitoring configuration
+MONITOR_BRANCH = "main"
+POLL_INTERVAL = 30
 
 def clone_repository():
 
@@ -121,14 +124,77 @@ EXPOSE 80
 
     return image_name
 
+def monitor_github():
+
+    print("\n========== GITHUB CONTINUOUS MONITORING ==========")
+
+    source_path = clone_repository()
+
+    repo = Repo(source_path)
+
+    # Get initial commit
+    repo.remotes.origin.fetch()
+
+    last_commit = repo.commit(
+        f"origin/{MONITOR_BRANCH}"
+    ).hexsha
+
+    print("Initial commit:", last_commit)
+
+    print("\nMonitoring GitHub for changes...")
+    print("Checking every", POLL_INTERVAL, "seconds.")
+
+    while True:
+
+        try:
+
+            time.sleep(POLL_INTERVAL)
+
+            # Fetch latest changes
+            repo.remotes.origin.fetch()
+
+            latest_commit = repo.commit(
+                f"origin/{MONITOR_BRANCH}"
+            ).hexsha
+
+            # Compare commits
+            if latest_commit != last_commit:
+
+                print("\nNEW GITHUB CHANGES DETECTED!")
+
+                print("Previous commit:", last_commit)
+                print("Latest commit:", latest_commit)
+
+                # Switch to monitored branch
+                repo.git.checkout(MONITOR_BRANCH)
+
+                # Pull latest changes
+                repo.remotes.origin.pull(MONITOR_BRANCH)
+
+                print("\nRepository updated successfully!")
+
+                # Update previous commit
+                last_commit = latest_commit
+
+                print("\nAutomation completed successfully!")
+
+            else:
+
+                print("\nNo changes detected.")
+
+        except KeyboardInterrupt:
+
+            print("\nGitHub monitoring stopped.")
+
+            break
+
+        except Exception as e:
+
+            print("\nMonitoring error:", e)
+
+            time.sleep(10)
+
+
 if __name__ == "__main__":
 
-    language = detect_language()
-
-    print("\nDetected application:", language)
-
-    image = build_docker_image(language)
-
-    print("\nDocker image:", image)
-
-    print("\nAutomation completed successfully!")
+    monitor_github()
