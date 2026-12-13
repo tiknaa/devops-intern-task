@@ -64,7 +64,7 @@ ingress:
     # kubernetes.io/ingress.class: nginx
     # kubernetes.io/tls-acme: "true"
   hosts:
-    - host: devops.local
+    - host: devops-app.local
       paths:
         - path: /
           pathType: Prefix
